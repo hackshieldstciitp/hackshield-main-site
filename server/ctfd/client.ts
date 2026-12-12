@@ -93,6 +93,7 @@ export async function getCTFdPublicJson(
   try {
     response = await fetchImpl(endpoint({ baseUrl: CTFD_BASE_URL }, path), {
       headers: { Accept: 'application/json' },
+      cache: 'no-store',
       signal: AbortSignal.timeout(CTFD_TIMEOUT_MS),
     })
   } catch {
