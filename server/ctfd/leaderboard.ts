@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@/generated/prisma/client'
+import { fetchPublicCTFdTeamIds } from '@/server/ctfd/sync'
 
 export interface FlagshipLeaderboardEntry {
   teamId: number | string
@@ -9,7 +10,7 @@ export interface FlagshipLeaderboardEntry {
 }
 
 /**
- * Loads synced CTFd teams (excluding empty teams with 0 members) and their
+ * Loads non-empty synced teams that are still visible in CTFd and their
  * latest scoreboard scores, resolving each member's real name from
  * `flagship_registrations`. Provisioned solo players not yet in a team are
  * also included with 0 points.
@@ -17,7 +18,7 @@ export interface FlagshipLeaderboardEntry {
 export async function getFlagshipTeamLeaderboard(
   prisma: PrismaClient
 ): Promise<FlagshipLeaderboardEntry[]> {
-  const [teams, registrations] = await Promise.all([
+  const [teams, registrations, publicTeamIds] = await Promise.all([
     prisma.cTFdTeam.findMany({
       include: {
         members: {
@@ -42,6 +43,7 @@ export async function getFlagshipTeamLeaderboard(
         fullName: true,
       },
     }),
+    fetchPublicCTFdTeamIds(),
   ])
 
   const nameByUserId = new Map<string, string>()
@@ -53,14 +55,14 @@ export async function getFlagshipTeamLeaderboard(
     nameByUsername.set(reg.ctfdUsernameNormalized, reg.fullName)
   }
 
-  const teamedUserIds = new Set<string>()
+  // Keep filtered teams' members from reappearing as solo players.
+  const teamedUserIds = new Set(teams.flatMap((team) => team.members.map((member) => member.userId)))
   const rows = teams
-    .filter((team) => team.members.length > 0)
+    .filter((team) => team.members.length > 0 && publicTeamIds.has(team.id))
     .map((team) => {
       const latestScore = team.scoreboardRows[0] ?? null
       const memberNames = team.members
         .map((member) => {
-          teamedUserIds.add(member.userId)
           const fromId = nameByUserId.get(member.userId)
           if (fromId) return fromId
           const username = member.user?.username?.trim().toLowerCase()

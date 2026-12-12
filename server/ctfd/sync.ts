@@ -33,7 +33,7 @@ function readList(value: unknown): unknown[] {
   return value
 }
 
-async function fetchTeamIds() {
+export async function fetchPublicCTFdTeamIds(): Promise<Set<number>> {
   const ids = new Set<number>()
   let pages = 1
   for (let page = 1; page <= pages; page += 1) {
@@ -48,7 +48,7 @@ async function fetchTeamIds() {
       ids.add(readId(item.id))
     }
   }
-  return [...ids]
+  return ids
 }
 
 async function fetchTeamDetail(teamId: number) {
@@ -82,7 +82,8 @@ async function fetchScoreboard() {
 }
 
 export async function syncCTFdTeamsAndScoreboard(prisma: PrismaClient, now = new Date()) {
-  const [teamIds, scoreboard] = await Promise.all([fetchTeamIds(), fetchScoreboard()])
+  const [publicTeamIds, scoreboard] = await Promise.all([fetchPublicCTFdTeamIds(), fetchScoreboard()])
+  const teamIds = [...publicTeamIds]
   const details: Awaited<ReturnType<typeof fetchTeamDetail>>[] = []
   const detailConcurrency = 16
   for (let i = 0; i < teamIds.length; i += detailConcurrency) {
