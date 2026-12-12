@@ -103,7 +103,7 @@ describe('flagship registration route', () => {
     expect(response.status).toBe(201)
     expect(state.findFirst).toHaveBeenCalledWith({
       where: {
-        OR: [
+        AND: [
           { ctfdUsernameNormalized: 'test.student' },
           { mobileNumber: '9876543210' },
         ],

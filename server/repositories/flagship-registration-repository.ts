@@ -115,7 +115,7 @@ export class FlagshipRegistrationRepository {
 
     if (duplicateFilters.length > 0 && this.database.flagshipRegistration.findFirst) {
       const existing = await this.database.flagshipRegistration.findFirst({
-        where: { OR: duplicateFilters },
+        where: { AND: duplicateFilters },
         select: {
           id: true,
           emailNormalized: true,

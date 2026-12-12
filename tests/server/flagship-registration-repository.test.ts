@@ -61,7 +61,25 @@ describe('flagship registration storage', () => {
     await repo.register(request, { email: false, username: true, mobileNumber: true })
     expect(findFirst).toHaveBeenCalledWith({
       where: {
-        OR: [
+        AND: [
+          { ctfdUsernameNormalized: 'test.student' },
+          { mobileNumber: '9876543210' },
+        ],
+      },
+      select: {
+        id: true,
+        emailNormalized: true,
+        ctfdUsernameNormalized: true,
+        mobileNumber: true,
+      },
+    })
+
+    findFirst.mockClear()
+    await repo.register(request, { email: true, username: true, mobileNumber: true })
+    expect(findFirst).toHaveBeenCalledWith({
+      where: {
+        AND: [
+          { emailNormalized: 'student@iitp.ac.in' },
           { ctfdUsernameNormalized: 'test.student' },
           { mobileNumber: '9876543210' },
         ],
