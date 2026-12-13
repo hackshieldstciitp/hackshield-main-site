@@ -23,7 +23,8 @@ export default function WriteupForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || submitted) return
+    if (submitting.current) return
+    setSubmitted(false)
     const data = new FormData(event.currentTarget)
     const file = data.get('file')
     if (!(file instanceof File) || !file.size || file.size > WRITEUP_MAX_BYTES) {
@@ -69,7 +70,7 @@ export default function WriteupForm() {
       await checkResponse(result)
       if ((await result.json()).submitted !== true) throw new Error('The submission could not be confirmed.')
       setSubmitted(true)
-      setMessage('Your write-up was submitted successfully.')
+      setMessage('Your latest write-up was accepted. You can submit again before the deadline.')
     } catch (error) {
       if (uploadId) {
         await fetch(API, { method: 'DELETE', headers: { 'X-Writeup-Upload': uploadId } }).catch(() => {})
@@ -91,10 +92,11 @@ export default function WriteupForm() {
             <p id="writeup-rules" className="mc-auth-intro">
               PDF files only, up to 12 MiB. The filename must be exactly <code>team_name.pdf</code>,
               using your CTFd team name with spaces replaced by underscores.
+              Your latest successful submission before the deadline will be considered.
               {teamName.trim() && <> Your filename is <code>{expectedFilename}</code>.</>}
             </p>
             <form onSubmit={submit} className="mc-auth-form">
-              <fieldset disabled={pending || submitted} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <fieldset disabled={pending} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
                 <div className="mc-auth-field">
                   <label className="mc-auth-label" htmlFor="writeup-leader">Team leader name</label>
                   <input className="mc-auth-input" id="writeup-leader" name="leaderName" autoComplete="name" maxLength={150} required />

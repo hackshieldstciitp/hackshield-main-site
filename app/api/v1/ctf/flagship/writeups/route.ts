@@ -69,9 +69,6 @@ export async function POST(request: Request) {
 
   const now = new Date()
   await prisma.flagshipWriteupUpload.deleteMany({ where: { expiresAt: { lte: now } } })
-  if (await prisma.flagshipWriteup.findUnique({ where: { teamId: team.id } })) {
-    return error('This team has already submitted its write-up.', 409)
-  }
   const created = await prisma.flagshipWriteupUpload.createManyAndReturn({
     data: { teamId: team.id, teamName: team.name, filename, size, expiresAt: new Date(+now + UPLOAD_TTL_MS) },
     select: { id: true },
@@ -160,10 +157,6 @@ export async function PATCH(request: Request) {
       where: { id: id.data },
       include: { chunks: { orderBy: { part: 'asc' } } },
     })
-    if (await prisma.flagshipWriteup.findUnique({ where: { teamId: upload.teamId } })) {
-      return error('This team has already submitted its write-up.', 409)
-    }
-
     const bytes = new Uint8Array(upload.size)
     let offset = 0
     for (const [part, chunk] of upload.chunks.entries()) {
@@ -199,8 +192,11 @@ export async function PATCH(request: Request) {
       return error('The storage server did not confirm the upload. Please contact HackShield if this repeats.', 502)
     }
 
-    await prisma.flagshipWriteup.create({
-      data: { teamId: upload.teamId, teamName: upload.teamName, filename, size },
+    const submission = { teamName: upload.teamName, filename, size, submittedAt: new Date() }
+    await prisma.flagshipWriteup.upsert({
+      where: { teamId: upload.teamId },
+      create: { teamId: upload.teamId, ...submission },
+      update: submission,
     })
     return Response.json({ submitted: true }, { status: 201 })
   } catch {

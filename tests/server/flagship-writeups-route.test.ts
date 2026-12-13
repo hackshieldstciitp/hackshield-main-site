@@ -5,7 +5,7 @@ import { WRITEUP_CHUNK_BYTES, WRITEUP_MAX_BYTES } from '@/lib/flagship-writeup'
 const prisma = vi.hoisted(() => ({
   flagshipRegistration: { findMany: vi.fn() },
   cTFdTeam: { findMany: vi.fn() },
-  flagshipWriteup: { findUnique: vi.fn(), create: vi.fn() },
+  flagshipWriteup: { upsert: vi.fn() },
   flagshipWriteupUpload: {
     createManyAndReturn: vi.fn(),
     deleteMany: vi.fn(),
@@ -60,7 +60,6 @@ describe('flagship write-up submissions', () => {
     vi.stubEnv('WRITEUP_TOKEN', 'fake-server-token')
     prisma.flagshipRegistration.findMany.mockResolvedValue([{ ctfdUserId: '42' }])
     prisma.cTFdTeam.findMany.mockResolvedValue([{ id: upload.teamId, name: upload.teamName }])
-    prisma.flagshipWriteup.findUnique.mockResolvedValue(null)
     prisma.flagshipWriteupUpload.createManyAndReturn.mockResolvedValue([{ id }])
     prisma.flagshipWriteupUpload.updateMany.mockResolvedValue({ count: 1 })
     prisma.flagshipWriteupUpload.deleteMany.mockResolvedValue({ count: 1 })
@@ -85,11 +84,9 @@ describe('flagship write-up submissions', () => {
     expect(prisma.flagshipRegistration.findMany).not.toHaveBeenCalled()
   })
 
-  it('rejects incorrect filenames, oversize files, and teams that have already submitted', async () => {
+  it('rejects incorrect filenames and oversize files', async () => {
     expect((await POST(startRequest({ ...details, filename: 'other.pdf' }))).status).toBe(400)
     expect((await POST(startRequest({ ...details, size: WRITEUP_MAX_BYTES + 1 }))).status).toBe(400)
-    prisma.flagshipWriteup.findUnique.mockResolvedValue({ teamId: upload.teamId })
-    expect((await POST(startRequest())).status).toBe(409)
     expect(prisma.flagshipWriteupUpload.createManyAndReturn).not.toHaveBeenCalled()
   })
 
@@ -118,7 +115,7 @@ describe('flagship write-up submissions', () => {
       expect(file.name).toBe(details.filename)
       expect(file.type).toBe('application/pdf')
       expect(Buffer.from(await file.arrayBuffer()).equals(Buffer.from(bytes))).toBe(true)
-      expect(prisma.flagshipWriteup.create).not.toHaveBeenCalled()
+      expect(prisma.flagshipWriteup.upsert).not.toHaveBeenCalled()
       return Response.json({ filename: 'Red_Team(1).pdf', size: bytes.length }, { status: 201 })
     })
     vi.stubGlobal('fetch', storage)
@@ -127,13 +124,47 @@ describe('flagship write-up submissions', () => {
     expect(result.status).toBe(201)
     expect(await result.json()).toEqual({ submitted: true })
     expect(storage).toHaveBeenCalledTimes(1)
-    expect(prisma.flagshipWriteup.create).toHaveBeenCalledWith({
-      data: { teamId: 25, teamName: 'Red Team', filename: 'Red_Team(1).pdf', size: details.size },
+    const submission = {
+      teamName: 'Red Team', filename: 'Red_Team(1).pdf', size: details.size, submittedAt: expect.any(Date),
+    }
+    expect(prisma.flagshipWriteup.upsert).toHaveBeenCalledWith({
+      where: { teamId: 25 }, create: { teamId: 25, ...submission }, update: submission,
     })
     expect(prisma.flagshipWriteupUpload.deleteMany).toHaveBeenCalledWith({ where: { id } })
   })
 
-  it('leaves the team unsubmitted when storage rejects the PDF', async () => {
+  it('accepts two completed submissions from the same team and records the latest receipt', async () => {
+    const bytes = pdf(64)
+    const storage = vi.fn()
+      .mockResolvedValueOnce(Response.json({ filename: 'Red_Team.pdf', size: bytes.length }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ filename: 'Red_Team(1).pdf', size: bytes.length }, { status: 201 }))
+    vi.stubGlobal('fetch', storage)
+
+    for (const uploadId of [id, randomUUID()]) {
+      prisma.flagshipWriteupUpload.createManyAndReturn.mockResolvedValueOnce([{ id: uploadId }])
+      prisma.flagshipWriteupUpload.findUniqueOrThrow.mockResolvedValueOnce({
+        ...upload, id: uploadId, size: bytes.length, chunks: [{ part: 0, data: bytes }],
+      })
+      const start = await POST(startRequest({ ...details, size: bytes.length }))
+      expect(start.status).toBe(201)
+      expect(await start.json()).toEqual({ uploadId })
+
+      const result = await PATCH(new Request(endpoint, {
+        method: 'PATCH', headers: { 'X-Writeup-Upload': uploadId },
+      }))
+      expect(result.status).toBe(201)
+      expect(await result.json()).toEqual({ submitted: true })
+    }
+
+    expect(storage).toHaveBeenCalledTimes(2)
+    expect(prisma.flagshipWriteup.upsert).toHaveBeenCalledTimes(2)
+    expect(prisma.flagshipWriteup.upsert).toHaveBeenLastCalledWith(expect.objectContaining({
+      where: { teamId: upload.teamId },
+      update: expect.objectContaining({ filename: 'Red_Team(1).pdf' }),
+    }))
+  })
+
+  it('keeps the recorded submission intact when storage rejects a PDF', async () => {
     const bytes = pdf(64)
     prisma.flagshipWriteupUpload.findUniqueOrThrow.mockResolvedValue({
       ...upload, size: bytes.length, chunks: [{ part: 0, data: bytes }],
@@ -142,7 +173,7 @@ describe('flagship write-up submissions', () => {
 
     const result = await PATCH(new Request(endpoint, { method: 'PATCH', headers: uploadHeaders }))
     expect(result.status).toBe(502)
-    expect(prisma.flagshipWriteup.create).not.toHaveBeenCalled()
+    expect(prisma.flagshipWriteup.upsert).not.toHaveBeenCalled()
     expect(prisma.flagshipWriteupUpload.deleteMany).toHaveBeenCalledWith({ where: { id } })
   })
 })
