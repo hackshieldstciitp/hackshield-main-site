@@ -69,13 +69,11 @@ export async function POST(request: Request) {
 
   const now = new Date()
   await prisma.flagshipWriteupUpload.deleteMany({ where: { expiresAt: { lte: now } } })
-  const created = await prisma.flagshipWriteupUpload.createManyAndReturn({
+  const upload = await prisma.flagshipWriteupUpload.create({
     data: { teamId: team.id, teamName: team.name, filename, size, expiresAt: new Date(+now + UPLOAD_TTL_MS) },
     select: { id: true },
-    skipDuplicates: true,
   })
-  if (!created.length) return error('An upload is already in progress for this team.', 409)
-  return Response.json({ uploadId: created[0].id }, { status: 201 })
+  return Response.json({ uploadId: upload.id }, { status: 201 })
 }
 
 async function readChunk(request: Request, size: number) {
@@ -198,7 +196,7 @@ export async function PATCH(request: Request) {
       create: { teamId: upload.teamId, ...submission },
       update: submission,
     })
-    return Response.json({ submitted: true }, { status: 201 })
+    return Response.json({ submitted: true, filename, size }, { status: 201 })
   } catch {
     console.error('Flagship write-up forwarding or recording failed.')
     return error('Submission could not be confirmed. Please try again or contact HackShield.', 502)

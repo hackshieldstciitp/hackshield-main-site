@@ -68,9 +68,12 @@ export default function WriteupForm() {
 
       const result = await fetch(API, { method: 'PATCH', headers })
       await checkResponse(result)
-      if ((await result.json()).submitted !== true) throw new Error('The submission could not be confirmed.')
+      const receipt = await result.json()
+      if (receipt.submitted !== true || typeof receipt.filename !== 'string') {
+        throw new Error('The submission could not be confirmed.')
+      }
       setSubmitted(true)
-      setMessage('Your latest write-up was accepted. You can submit again before the deadline.')
+      setMessage(`Your write-up was accepted as ${receipt.filename}. You can submit again before the deadline.`)
     } catch (error) {
       if (uploadId) {
         await fetch(API, { method: 'DELETE', headers: { 'X-Writeup-Upload': uploadId } }).catch(() => {})

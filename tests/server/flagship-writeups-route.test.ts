@@ -7,7 +7,7 @@ const prisma = vi.hoisted(() => ({
   cTFdTeam: { findMany: vi.fn() },
   flagshipWriteup: { upsert: vi.fn() },
   flagshipWriteupUpload: {
-    createManyAndReturn: vi.fn(),
+    create: vi.fn(),
     deleteMany: vi.fn(),
     findUnique: vi.fn(),
     findUniqueOrThrow: vi.fn(),
@@ -60,7 +60,7 @@ describe('flagship write-up submissions', () => {
     vi.stubEnv('WRITEUP_TOKEN', 'fake-server-token')
     prisma.flagshipRegistration.findMany.mockResolvedValue([{ ctfdUserId: '42' }])
     prisma.cTFdTeam.findMany.mockResolvedValue([{ id: upload.teamId, name: upload.teamName }])
-    prisma.flagshipWriteupUpload.createManyAndReturn.mockResolvedValue([{ id }])
+    prisma.flagshipWriteupUpload.create.mockResolvedValue({ id })
     prisma.flagshipWriteupUpload.updateMany.mockResolvedValue({ count: 1 })
     prisma.flagshipWriteupUpload.deleteMany.mockResolvedValue({ count: 1 })
     prisma.flagshipWriteupUpload.findUnique.mockResolvedValue(upload)
@@ -87,7 +87,7 @@ describe('flagship write-up submissions', () => {
   it('rejects incorrect filenames and oversize files', async () => {
     expect((await POST(startRequest({ ...details, filename: 'other.pdf' }))).status).toBe(400)
     expect((await POST(startRequest({ ...details, size: WRITEUP_MAX_BYTES + 1 }))).status).toBe(400)
-    expect(prisma.flagshipWriteupUpload.createManyAndReturn).not.toHaveBeenCalled()
+    expect(prisma.flagshipWriteupUpload.create).not.toHaveBeenCalled()
   })
 
   it('forwards a 12 MiB file in one multipart POST and records the confirmed receipt', async () => {
@@ -122,7 +122,7 @@ describe('flagship write-up submissions', () => {
 
     const result = await PATCH(new Request(endpoint, { method: 'PATCH', headers: uploadHeaders }))
     expect(result.status).toBe(201)
-    expect(await result.json()).toEqual({ submitted: true })
+    expect(await result.json()).toEqual({ submitted: true, filename: 'Red_Team(1).pdf', size: details.size })
     expect(storage).toHaveBeenCalledTimes(1)
     const submission = {
       teamName: 'Red Team', filename: 'Red_Team(1).pdf', size: details.size, submittedAt: expect.any(Date),
@@ -133,27 +133,32 @@ describe('flagship write-up submissions', () => {
     expect(prisma.flagshipWriteupUpload.deleteMany).toHaveBeenCalledWith({ where: { id } })
   })
 
-  it('accepts two completed submissions from the same team and records the latest receipt', async () => {
+  it('allows overlapping uploads from the same team and records the latest completed receipt', async () => {
     const bytes = pdf(64)
     const storage = vi.fn()
       .mockResolvedValueOnce(Response.json({ filename: 'Red_Team.pdf', size: bytes.length }, { status: 201 }))
       .mockResolvedValueOnce(Response.json({ filename: 'Red_Team(1).pdf', size: bytes.length }, { status: 201 }))
     vi.stubGlobal('fetch', storage)
 
-    for (const uploadId of [id, randomUUID()]) {
-      prisma.flagshipWriteupUpload.createManyAndReturn.mockResolvedValueOnce([{ id: uploadId }])
+    const secondId = randomUUID()
+    prisma.flagshipWriteupUpload.create.mockResolvedValueOnce({ id }).mockResolvedValueOnce({ id: secondId })
+    const starts = await Promise.all([
+      POST(startRequest({ ...details, size: bytes.length })),
+      POST(startRequest({ ...details, size: bytes.length })),
+    ])
+    expect(starts.map(({ status }) => status)).toEqual([201, 201])
+    expect(await Promise.all(starts.map((start) => start.json()))).toEqual([{ uploadId: id }, { uploadId: secondId }])
+
+    const uploads = [[id, 'Red_Team.pdf'], [secondId, 'Red_Team(1).pdf']]
+    for (const [uploadId, filename] of uploads) {
       prisma.flagshipWriteupUpload.findUniqueOrThrow.mockResolvedValueOnce({
         ...upload, id: uploadId, size: bytes.length, chunks: [{ part: 0, data: bytes }],
       })
-      const start = await POST(startRequest({ ...details, size: bytes.length }))
-      expect(start.status).toBe(201)
-      expect(await start.json()).toEqual({ uploadId })
-
       const result = await PATCH(new Request(endpoint, {
         method: 'PATCH', headers: { 'X-Writeup-Upload': uploadId },
       }))
       expect(result.status).toBe(201)
-      expect(await result.json()).toEqual({ submitted: true })
+      expect(await result.json()).toEqual({ submitted: true, filename, size: bytes.length })
     }
 
     expect(storage).toHaveBeenCalledTimes(2)

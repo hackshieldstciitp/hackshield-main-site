@@ -205,7 +205,7 @@ model FlagshipWriteup {
 
 model FlagshipWriteupUpload {
   id         String                 @id @default(uuid()) @db.Uuid
-  teamId     Int                    @unique @map("team_id")
+  teamId     Int                    @map("team_id")
   teamName   String                 @map("team_name")
   filename   String
   size       Int
