@@ -10,6 +10,10 @@
     "dev:server": "tsx watch server/index.ts",
     "build": "prisma generate && next build",
     "vercel-build": "prisma migrate resolve --rolled-back 20261107010000_add_prisma_registration_storage || true; prisma migrate deploy && prisma generate && next build",
+    "cf:build": "prisma generate && opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "start": "next start",
     "start:server": "tsx server/index.ts",
     "db:generate": "prisma generate",
@@ -43,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
@@ -55,6 +60,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0",
+    "wrangler": "^4.173.1",
     "yaml": "^2.9.1"
   },
   "overrides": {

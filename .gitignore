@@ -29,6 +29,10 @@
 # Vercel
 .vercel
 
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+
 # TypeScript & Next.js generated types
 *.tsbuildinfo
 next-env.d.ts

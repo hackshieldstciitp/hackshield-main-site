@@ -1,10 +1,16 @@
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js'
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 
 export default function nextConfig(phase) {
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    initOpenNextCloudflareForDev()
+  }
+
   return {
     distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
     reactStrictMode: true,
     devIndicators: false,
+    serverExternalPackages: ['@prisma/client', 'pg', '@prisma/adapter-pg'],
     async redirects() {
       return [
         {
