@@ -19,5 +19,10 @@
   },
   "triggers": {
     "crons": ["0 0 * * *", "0 1 * * *"]
+  },
+  "vars": {
+    "FLAGSHIP_CHECK_DUPLICATE_EMAIL": "true",
+    "FLAGSHIP_CHECK_DUPLICATE_MOBILE": "true",
+    "FLAGSHIP_CHECK_DUPLICATE_USERNAME": "true"
   }
 }
