@@ -23,6 +23,7 @@ import {MiniCTFSprint, MiniStatItem} from '@/types'
 import {api} from '@/lib/api'
 import {MINI_CTF_SUBJECTS, type MiniCtfSubject} from '@/types/api'
 import MiniCtfRulebookModal, {MINI_CTF_DECLARATION} from '@/components/MiniCtfRulebookModal'
+import CTFArchive from '@/components/CTFArchive'
 
 const IITP_EMAIL_PATTERN = /^[^\s@]+@iitp\.ac\.in$/i
 const PWN_COLLEGE_EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -1216,6 +1217,8 @@ function CTFContent() {
                         ))}
                     </div>
                 </div>
+
+                <CTFArchive />
             </div>
             <MiniCtfRulebookModal
                 isOpen={isRulebookOpen}

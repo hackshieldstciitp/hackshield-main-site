@@ -121,27 +121,6 @@ export default function ProgramsSection() {
             maxWidth: '440px',
           }}
         >
-          <div
-            style={{
-              width: '1px',
-              height: '56px',
-              background: 'var(--border-strong)',
-              flexShrink: 0,
-            }}
-          />
-          <p
-            style={{
-              fontFamily: 'var(--font-sans)',
-              fontSize: '1rem',
-              lineHeight: 1.7,
-              color: 'var(--text-secondary)',
-              fontWeight: 400,
-              margin: 0,
-            }}
-          >
-            Structured programs, expert talks, and hands-on workshops to take
-            you from curious to capable.
-          </p>
         </div>
       </motion.div>
 

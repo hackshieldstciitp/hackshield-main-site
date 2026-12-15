@@ -57,12 +57,12 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div
+        {/* <div
           style={{ maxWidth: 1280, margin: '80px auto', padding: '0 24px' }}
         >
           <CTFBanner />
         </div>
-
+ */}
         <div
           style={{ maxWidth: 1280, margin: '40px auto', padding: '0 24px' }}
         >
