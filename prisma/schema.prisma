@@ -227,3 +227,23 @@ model FlagshipWriteupChunk {
   @@id([uploadId, part])
   @@map("flagship_writeup_chunks")
 }
+
+model CtfArchive {
+  id              String   @id
+  title           String
+  category        String
+  dateRange       String   @map("date_range")
+  format          String
+  source          String   @default("static")
+  sprintId        String?  @map("sprint_id")
+  registrations   Int?
+  teams           String?
+  href            String?
+  leaderboardHref String?  @map("leaderboard_href")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("ctf_archives")
+}

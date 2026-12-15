@@ -243,7 +243,7 @@ export default function CTFArchive() {
                       color: 'var(--text-primary)',
                     }}
                   >
-                    {entry.teams !== null ? entry.teams : 'Solo / Duos'}
+                    {entry.teams !== null ? entry.teams : 'Solo'}
                   </div>
                 </div>
 

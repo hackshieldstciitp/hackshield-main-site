@@ -1,4 +1,3 @@
-import archiveSeed from '@/data/ctf-archive.json'
 import { getPrisma } from '@/lib/prisma'
 import { failure, success } from '@/server/app'
 
@@ -8,18 +7,13 @@ export const dynamic = 'force-dynamic'
 export interface CtfArchiveEntry {
   id: string
   title: string
-  category: 'Flagship CTF' | 'Mini CTF'
+  category: string
   dateRange: string
   format: string
   registrations: number | null
   teams: number | string | null
   href?: string
   leaderboardHref?: string
-}
-
-interface ArchiveSeedItem extends CtfArchiveEntry {
-  source?: 'flagship' | 'mini-sprint' | 'static'
-  sprintId?: string
 }
 
 function formatDateRange(startsAt: Date, endsAt: Date): string {
@@ -36,7 +30,10 @@ export async function GET(): Promise<Response> {
   try {
     const prisma = getPrisma()
 
-    const [miniSprints, flagshipRegistrations, flagshipTeams] = await Promise.all([
+    const [archiveRows, miniSprints, flagshipRegistrations, flagshipTeams] = await Promise.all([
+      prisma.ctfArchive.findMany({
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+      }),
       prisma.miniSprint.findMany({
         orderBy: { startsAt: 'desc' },
         include: {
@@ -50,72 +47,51 @@ export async function GET(): Promise<Response> {
     ])
 
     const sprintById = new Map(miniSprints.map((sprint) => [sprint.id, sprint]))
-    const seenIds = new Set<string>()
 
-    const archive: CtfArchiveEntry[] = (archiveSeed as ArchiveSeedItem[]).map((item) => {
-      seenIds.add(item.id)
-
-      if (item.source === 'flagship') {
+    const archive: CtfArchiveEntry[] = archiveRows.map((row) => {
+      if (row.source === 'flagship') {
         return {
-          id: item.id,
-          title: item.title,
-          category: item.category,
-          dateRange: item.dateRange,
-          format: item.format,
-          registrations: flagshipRegistrations,
-          teams: flagshipTeams,
-          ...(item.href ? { href: item.href } : {}),
-          ...(item.leaderboardHref ? { leaderboardHref: item.leaderboardHref } : {}),
+          id: row.id,
+          title: row.title,
+          category: row.category,
+          dateRange: row.dateRange,
+          format: row.format,
+          registrations: row.registrations ?? flagshipRegistrations,
+          teams: row.teams ?? flagshipTeams,
+          ...(row.href ? { href: row.href } : {}),
+          ...(row.leaderboardHref ? { leaderboardHref: row.leaderboardHref } : {}),
         }
       }
 
-      if (item.source === 'mini-sprint') {
+      if (row.source === 'mini-sprint') {
         const sprint =
-          sprintById.get(item.sprintId ?? item.id) ??
-          (item.id === 'mini-01' ? sprintById.get('mini-14') : undefined)
-        if (sprint) {
-          seenIds.add(sprint.id)
-          seenIds.add('mini-14')
-          return {
-            id: item.id,
-            title: item.title,
-            category: 'Mini CTF',
-            dateRange: formatDateRange(sprint.startsAt, sprint.endsAt),
-            format: sprint.format,
-            registrations: sprint._count.registrations,
-            teams: item.teams,
-            ...(item.href ? { href: item.href } : {}),
-            ...(item.leaderboardHref ? { leaderboardHref: item.leaderboardHref } : {}),
-          }
+          sprintById.get(row.sprintId ?? row.id) ??
+          (row.id === 'mini-01' ? sprintById.get('mini-14') : undefined)
+        return {
+          id: row.id,
+          title: row.title,
+          category: row.category,
+          dateRange: sprint ? formatDateRange(sprint.startsAt, sprint.endsAt) : row.dateRange,
+          format: row.format || sprint?.format || 'Solo',
+          registrations: row.registrations ?? sprint?._count.registrations ?? null,
+          teams: row.teams,
+          ...(row.href ? { href: row.href } : {}),
+          ...(row.leaderboardHref ? { leaderboardHref: row.leaderboardHref } : {}),
         }
       }
 
       return {
-        id: item.id,
-        title: item.title,
-        category: item.category,
-        dateRange: item.dateRange,
-        format: item.format,
-        registrations: item.registrations,
-        teams: item.teams,
-        ...(item.href ? { href: item.href } : {}),
-        ...(item.leaderboardHref ? { leaderboardHref: item.leaderboardHref } : {}),
+        id: row.id,
+        title: row.title,
+        category: row.category,
+        dateRange: row.dateRange,
+        format: row.format,
+        registrations: row.registrations,
+        teams: row.teams,
+        ...(row.href ? { href: row.href } : {}),
+        ...(row.leaderboardHref ? { leaderboardHref: row.leaderboardHref } : {}),
       }
     })
-
-    for (const sprint of miniSprints) {
-      if (seenIds.has(sprint.id)) continue
-      archive.push({
-        id: sprint.id,
-        title: sprint.title,
-        category: 'Mini CTF',
-        dateRange: formatDateRange(sprint.startsAt, sprint.endsAt),
-        format: sprint.format,
-        registrations: sprint._count.registrations,
-        teams: null,
-        leaderboardHref: '/leaderboard',
-      })
-    }
 
     return Response.json(success(archive), {
       status: 200,

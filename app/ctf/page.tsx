@@ -183,7 +183,7 @@ function CTFContent() {
         duration: '96 Hours',
         challenges: 'Multiple Targets',
         difficulty: 'Beginner, Intermediate',
-        format: 'Solo or Duos',
+        format: 'Solo',
         reward: "Digital Badge & Recognition",
         description: 'Paced marathon targeting practice towards upcoming fast paced Hackathon.',
         questions: '100+',
@@ -194,7 +194,7 @@ function CTFContent() {
     }, {
         label: 'Frequency', val: 'Monthly', icon: <Calendar size={18} color="var(--accent)"/>,
     }, {
-        label: 'Team Format', val: 'Solo or Duos', icon: <Users size={18} color="var(--accent)"/>,
+        label: 'Team Format', val: 'Solo', icon: <Users size={18} color="var(--accent)"/>,
     }, {
         label: 'Rewards', val: 'Club XP & Badges', icon: <Award size={18} color="var(--accent)"/>,
     }]
