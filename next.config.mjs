@@ -55,7 +55,7 @@ export default function nextConfig(phase) {
             {
               type: 'query',
               key: 'register',
-              value: 'mini-14',
+              value: 'mini-01',
             },
           ],
           destination: '/ctf?type=mini',

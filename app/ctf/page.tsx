@@ -175,8 +175,8 @@ function CTFContent() {
     })
 
     const miniSprints: MiniCTFSprint[] = [{
-        id: 'mini-14',
-        title: 'The Mini CTF',
+        id: 'mini-01',
+        title: 'Practice CTF',
         status: 'REGISTRATION CLOSED',
         statusColor: '#ef4444',
         date: 'November 10,2026|12:00 PM – November 14,2026|12:00 PM IST',

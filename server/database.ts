@@ -50,7 +50,7 @@ export async function runMigrations(database: Database): Promise<void> {
       challenge_count, difficulty, format, reward, description,
       registration_open, created_at, updated_at
     ) VALUES (
-      'mini-14', 'Mini CTF #14: OAuth & Web Infiltration', 'REGISTRATION_OPEN', '#10b981',
+      'mini-01', 'Practice CTF', 'REGISTRATION_OPEN', '#10b981',
       '2026-11-14T12:30:00.000Z', '2026-11-14T15:30:00.000Z', 180, 6,
       'Intermediate', 'Solo or Duos', '500 Club XP + Web Infiltrator Digital Badge',
       'Fast-paced sprint targeting OAuth redirect leaks, SSRF escalation, and JWT signature forgery.',

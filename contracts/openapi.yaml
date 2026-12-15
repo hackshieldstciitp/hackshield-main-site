@@ -218,7 +218,7 @@ components:
       schema:
         type: string
         pattern: '^mini-[a-zA-Z0-9-]+$'
-        example: mini-14
+        example: mini-01
 
   responses:
     ValidationError:
