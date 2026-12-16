@@ -96,9 +96,9 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: /Defend\s*The\s*Village/i })
     ).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /Participate Now/i })[0]).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: /View Leaderboard/i })[0]).toHaveAttribute(
       'href',
-      '/ctf/defendthevillage/auth'
+      '/leaderboard'
     )
     expect(screen.getByRole('button', { name: 'Please Read Me' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

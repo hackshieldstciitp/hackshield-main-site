@@ -49,7 +49,7 @@ export default function CTFBanner() {
 
           <div className="hs-ctf-banner-meta">
             <span>
-              <Calendar size={14} color="#7dd3fc" aria-hidden="true" /> Dec 12, 2026
+              <Calendar size={14} color="#7dd3fc" aria-hidden="true" /> Dec 12–13, 2026 · Concluded
             </span>
             <span>
               <Clock size={14} color="#7dd3fc" aria-hidden="true" /> 24 Hours
@@ -64,7 +64,7 @@ export default function CTFBanner() {
 
           <div className="hs-ctf-banner-cta-row">
             <span className="hs-ctf-banner-cta">
-              <span>Explore Defend The Village</span>
+              <span>View Defend The Village</span>
               <ArrowUpRight size={16} className="hs-ctf-banner-arrow" aria-hidden="true" />
             </span>
           </div>

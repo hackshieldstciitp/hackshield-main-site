@@ -284,6 +284,7 @@ const HERO_SPLASH_MESSAGES = [
 ] as const
 
 const TARGET_DATE_MS = new Date('2026-12-12T17:00:00+05:30').getTime()
+const EVENT_END_MS = new Date('2026-12-13T17:00:00+05:30').getTime()
 
 function calculateTimeLeft() {
   const difference = TARGET_DATE_MS - Date.now()
@@ -577,8 +578,8 @@ export default function MinecraftCTFPage() {
                 transition={{ duration: 0.52, delay: 0.3, ease: EASE_SOOTHING }}
               >
                 <div className="mc-hero-actions">
-                  <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
-                    <span>Participate Now</span>
+                  <Link href="/leaderboard" className="mc-btn-primary">
+                    <span>View Leaderboard</span>
                     <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                   <a
@@ -662,7 +663,7 @@ export default function MinecraftCTFPage() {
           >
             <div className="mc-flagship-grid">
               <div>
-                <div className="mc-kicker">Upcoming Flagship Event</div>
+                <div className="mc-kicker">Completed Flagship Event</div>
                 <h2
                   id="mc-flagship-heading"
                   className="mc-minecraft-subhead"
@@ -718,18 +719,39 @@ export default function MinecraftCTFPage() {
               </div>
 
               <div className="mc-countdown-box">
-                <div className="mc-kicker" style={{ marginBottom: '4px' }}>
-                  Tournament Starts In
-                </div>
+                {Date.now() >= EVENT_END_MS ? (
+                  <>
+                    <div className="mc-kicker" style={{ marginBottom: '4px' }}>
+                      Event Concluded
+                    </div>
 
-                <CountdownTimer />
+                    <p
+                      style={{
+                        margin: '6px 0 14px',
+                        fontSize: '0.92rem',
+                        lineHeight: 1.55,
+                        color: 'var(--mc-text-secondary)',
+                      }}
+                    >
+                      Defend The Village 2026 wrapped up on December 13, 2026. Explore the final team standings and scores.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="mc-kicker" style={{ marginBottom: '4px' }}>
+                      Tournament Starts In
+                    </div>
+
+                    <CountdownTimer />
+                  </>
+                )}
 
                 <Link
-                  href="/ctf/defendthevillage/auth"
+                  href="/leaderboard"
                   className="mc-btn-primary"
                   style={{ width: '100%', boxSizing: 'border-box' }}
                 >
-                  <span>Participate Now</span>
+                  <span>View Leaderboard</span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
@@ -1143,14 +1165,14 @@ export default function MinecraftCTFPage() {
                 }}
               >
                 Join HackShield on WhatsApp for event updates, workshops, and
-                team formation ahead of Defend The Village 2026.
+                post-event discussion from Defend The Village 2026.
               </p>
               <FlagshipCredentialHelp />
             </div>
 
             <div className="mc-hero-actions">
-              <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
-                <span>Participate Now</span>
+              <Link href="/leaderboard" className="mc-btn-primary">
+                <span>View Leaderboard</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <a
