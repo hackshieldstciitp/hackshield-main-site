@@ -154,7 +154,7 @@ export default function ResourcesPage() {
                     </div>
 
                     <a
-                        href="https://github.com"
+                        href="https://github.com/hackshieldstciitp"
                         target="_blank"
                         rel="noreferrer"
                         style={{
