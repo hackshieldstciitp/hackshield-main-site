@@ -27,15 +27,6 @@ export const teamMembers: TeamMember[] = [
         image: '/people/Aayush.webp',
     },
     {
-        name: 'Yash Bhople',
-        role: 'Club Sub-coordinator',
-        email: 'yash_ua2504aih274@iitp.ac.in',
-        linkedin: 'https://linkedin.com/in/yashbhople',
-        website: 'https://yashbhople.xyz',
-        badge: 'SUB COORDINATOR',
-        image: '/people/Yash Bhople.webp',
-    },
-    {
         name: 'Himanshu Kundal',
         role: 'Member',
         email: 'himanahu_ua2504cdh203@iitp.ac.in',
@@ -45,22 +36,6 @@ export const teamMembers: TeamMember[] = [
         image: '/people/Himanshu.webp',
     },
     {
-        name: 'Antra Priyadarshini',
-        role: 'Member',
-        email: 'antra_ua2503cdh63@iitp.ac.in',
-        linkedin: 'https://www.linkedin.com/in/antra-priyadarshini-79a5a0399/',
-        badge: 'Member',
-        image: '/people/Antara priyadarshini.webp',
-    },
-    {
-        name: 'Ishan Mishra',
-        role: 'Member',
-        email: 'ishan_ua2504aih103@iitp.ac.in',
-        linkedin: 'www.linkedin.com/in/ishanmishra079',
-        badge: 'Member',
-        image: '/people/Ishan.webp',
-    },
-    {
         name: 'Aditya Adep',
         role: 'Member',
         email: 'aditya_ua2504aih22@iitp.ac.in',
@@ -68,7 +43,6 @@ export const teamMembers: TeamMember[] = [
         badge: 'Member',
         image: '/people/Aditya Adep.webp',
     },
-
     {
         name: 'Anurag Kumar',
         role: 'Member',
