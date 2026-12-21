@@ -16,6 +16,62 @@ export interface CtfArchiveEntry {
   leaderboardHref?: string
 }
 
+interface ArchiveRow {
+  id: string
+  title: string
+  category: string
+  dateRange: string
+  format: string
+  source: string
+  sprintId: string | null
+  registrations: number | null
+  teams: string | null
+  href: string | null
+  leaderboardHref: string | null
+}
+
+const DEFAULT_ARCHIVE_ROWS: ArchiveRow[] = [
+  {
+    id: 'defend-the-village-2026',
+    title: 'Defend The Village — 2026',
+    category: 'Flagship CTF',
+    dateRange: 'Dec 12, 2026 – Dec 13, 2026',
+    format: '24-Hour Jeopardy',
+    source: 'flagship',
+    sprintId: null,
+    registrations: null,
+    teams: null,
+    href: '/ctf/defendthevillage',
+    leaderboardHref: '/leaderboard',
+  },
+  {
+    id: 'mini-01',
+    title: 'Practice CTF',
+    category: 'Mini CTF',
+    dateRange: 'Nov 10, 2026 – Nov 14, 2026',
+    format: 'Solo',
+    source: 'mini-sprint',
+    sprintId: 'mini-01',
+    registrations: null,
+    teams: 'Solo',
+    href: null,
+    leaderboardHref: '/leaderboard',
+  },
+  {
+    id: 'rookie-ctf-2026',
+    title: 'Rookie CTF 2026',
+    category: 'Flagship CTF',
+    dateRange: 'Jun 5, 2026 – Jun 6, 2026',
+    format: 'Jeopardy Style',
+    source: 'static',
+    sprintId: null,
+    registrations: null,
+    teams: '100+',
+    href: null,
+    leaderboardHref: null,
+  },
+]
+
 function formatDateRange(startsAt: Date, endsAt: Date): string {
   const formatter = new Intl.DateTimeFormat('en-US', {
     month: 'short',
@@ -30,21 +86,39 @@ export async function GET(): Promise<Response> {
   try {
     const prisma = getPrisma()
 
-    const [archiveRows, miniSprints, flagshipRegistrations, flagshipTeams] = await Promise.all([
-      prisma.ctfArchive.findMany({
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
-      }),
-      prisma.miniSprint.findMany({
-        orderBy: { startsAt: 'desc' },
-        include: {
-          _count: {
-            select: { registrations: true },
+    const [archiveRowsResult, miniSprints, flagshipRegistrations, flagshipTeams] = await Promise.all([
+      prisma.ctfArchive
+        .findMany({
+          orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+        })
+        .catch((err) => {
+          console.warn('Unable to query ctf_archives table, falling back to defaults:', err)
+          return [] as ArchiveRow[]
+        }),
+      prisma.miniSprint
+        .findMany({
+          orderBy: { startsAt: 'desc' },
+          include: {
+            _count: {
+              select: { registrations: true },
+            },
           },
-        },
+        })
+        .catch((err) => {
+          console.warn('Unable to query mini_sprints for CTF archive:', err)
+          return []
+        }),
+      prisma.flagshipRegistration.count().catch((err) => {
+        console.warn('Unable to count flagship_registrations for CTF archive:', err)
+        return null
       }),
-      prisma.flagshipRegistration.count(),
-      prisma.cTFdTeam.count(),
+      prisma.cTFdTeam.count().catch((err) => {
+        console.warn('Unable to count ctfd_teams for CTF archive:', err)
+        return null
+      }),
     ])
+
+    const archiveRows = archiveRowsResult.length > 0 ? archiveRowsResult : DEFAULT_ARCHIVE_ROWS
 
     const sprintById = new Map(miniSprints.map((sprint) => [sprint.id, sprint]))
 

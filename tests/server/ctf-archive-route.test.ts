@@ -106,4 +106,41 @@ describe('GET /api/v1/ctf/archive', () => {
       teams: '100+',
     })
   })
+
+  it('falls back to default archive entries when ctf_archives query fails', async () => {
+    mocks.ctfArchiveFindMany.mockRejectedValue(new Error('relation "ctf_archives" does not exist'))
+    mocks.miniSprintFindMany.mockResolvedValue([
+      {
+        id: 'mini-01',
+        title: 'Practice CTF',
+        startsAt: new Date('2026-11-10T06:30:00Z'),
+        endsAt: new Date('2026-11-14T06:30:00Z'),
+        format: 'Solo',
+        _count: { registrations: 38 },
+      },
+    ])
+    mocks.flagshipRegistrationCount.mockResolvedValue(164)
+    mocks.ctfdTeamCount.mockResolvedValue(54)
+
+    const response = await GET()
+    expect(response.status).toBe(200)
+
+    const body = await response.json()
+    expect(body.success).toBe(true)
+    expect(body.data).toHaveLength(3)
+    expect(body.data[0]).toMatchObject({
+      id: 'defend-the-village-2026',
+      registrations: 164,
+      teams: 54,
+    })
+    expect(body.data[1]).toMatchObject({
+      id: 'mini-01',
+      registrations: 38,
+      teams: 'Solo',
+    })
+    expect(body.data[2]).toMatchObject({
+      id: 'rookie-ctf-2026',
+      teams: '100+',
+    })
+  })
 })
