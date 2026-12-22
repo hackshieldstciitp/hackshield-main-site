@@ -130,16 +130,17 @@ describe('GET /api/v1/ctf/archive', () => {
     expect(body.data).toHaveLength(3)
     expect(body.data[0]).toMatchObject({
       id: 'defend-the-village-2026',
-      registrations: 164,
+      registrations: 174,
       teams: 54,
     })
     expect(body.data[1]).toMatchObject({
       id: 'mini-01',
-      registrations: 38,
+      registrations: 53,
       teams: 'Solo',
     })
     expect(body.data[2]).toMatchObject({
       id: 'rookie-ctf-2026',
+      registrations: 134,
       teams: '100+',
     })
   })

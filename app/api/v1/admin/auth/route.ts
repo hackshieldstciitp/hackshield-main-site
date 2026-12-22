@@ -6,6 +6,7 @@ import { failure, success, validationFailure } from '@/server/app'
 import {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_TTL_MS,
+  BOOTSTRAP_ADMIN_USERNAMES,
   allowAdminLoginAttempt,
   createAdminSessionCookieValue,
   getAdminSessionSecret,
@@ -29,9 +30,18 @@ export async function GET(): Promise<Response> {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get(ADMIN_SESSION_COOKIE)?.value
   const [hasOwner, user, pendingSetupUsernames] = await Promise.all([
-    hasOwnerAccount(),
-    getAuthenticatedAdminFromCookieValue(sessionCookie),
-    getPendingBootstrapUsernames(),
+    hasOwnerAccount().catch((err) => {
+      console.error('GET /api/v1/admin/auth hasOwnerAccount failed:', err)
+      return false
+    }),
+    getAuthenticatedAdminFromCookieValue(sessionCookie).catch((err) => {
+      console.error('GET /api/v1/admin/auth getAuthenticatedAdminFromCookieValue failed:', err)
+      return null
+    }),
+    getPendingBootstrapUsernames().catch((err) => {
+      console.error('GET /api/v1/admin/auth getPendingBootstrapUsernames failed:', err)
+      return [...BOOTSTRAP_ADMIN_USERNAMES]
+    }),
   ])
 
   return NextResponse.json(
