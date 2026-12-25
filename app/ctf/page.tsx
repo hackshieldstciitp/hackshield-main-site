@@ -4,17 +4,26 @@ import {Suspense, useEffect, useState} from 'react'
 import {useRouter, useSearchParams} from 'next/navigation'
 import {AnimatePresence, motion} from 'framer-motion'
 import {useInView} from 'react-intersection-observer'
+import BorderBeam from '@/components/BorderBeam'
 import {
     ArrowLeft,
     ArrowUpRight,
     Award,
+    Binary,
+    Bot,
     Calendar,
     ChevronDown,
     Clock,
     FileText,
     Flag,
+    Globe,
     HelpCircle,
     LoaderCircle,
+    Lock,
+    Radio,
+    Search,
+    Shield,
+    Terminal,
     Trophy,
     Users,
     Zap,
@@ -1214,6 +1223,217 @@ function CTFContent() {
                                     {rule.desc}
                                 </p>
                             </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div style={{marginTop: '72px'}}>
+                    <div style={{textAlign: 'center', marginBottom: '36px'}}>
+                        <div
+                            style={{
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                letterSpacing: '0.14em',
+                                textTransform: 'uppercase',
+                                color: 'var(--accent)',
+                                marginBottom: '10px',
+                            }}
+                        >
+                            Challenge Domains
+                        </div>
+                        <h2
+                            style={{
+                                fontFamily: 'var(--font-display)',
+                                fontSize: 'clamp(1.75rem, 3vw, 2.4rem)',
+                                fontWeight: 800,
+                                color: 'var(--text-primary)',
+                                margin: 0,
+                            }}
+                        >
+                            9 Disciplines &amp; Skills
+                        </h2>
+                    </div>
+
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                            gap: '20px',
+                        }}
+                    >
+                        {[{
+                            name: 'Web Security',
+                            tag: 'WEB',
+                            accent: '#34d399',
+                            accentBg: 'rgba(52, 211, 153, 0.12)',
+                            desc: 'Exploit web applications from authentication flaws to server-side request smuggling.',
+                            topics: ['SQLi', 'SSRF', 'OAuth', 'JWT'],
+                            icon: <Globe size={20} color="#34d399"/>,
+                        }, {
+                            name: 'PWN',
+                            tag: 'PWN',
+                            accent: '#fb7185',
+                            accentBg: 'rgba(251, 113, 133, 0.12)',
+                            desc: 'Binary exploitation and memory corruption challenges targeting compiled services.',
+                            topics: ['Stack Overflow', 'ROP', 'Heap', 'Format String'],
+                            icon: <Terminal size={20} color="#fb7185"/>,
+                        }, {
+                            name: 'Reverse Engineering',
+                            tag: 'REV',
+                            accent: '#fb923c',
+                            accentBg: 'rgba(251, 146, 60, 0.12)',
+                            desc: 'Dissect ELF/PE binaries, defeat anti-debugging checks, and recover hidden logic.',
+                            topics: ['Ghidra', 'IDA Pro', 'x86/ARM', 'Unpacking'],
+                            icon: <Binary size={20} color="#fb923c"/>,
+                        }, {
+                            name: 'Cryptography',
+                            tag: 'CRYPTO',
+                            accent: '#c084fc',
+                            accentBg: 'rgba(192, 132, 252, 0.14)',
+                            desc: 'Analyze flawed cipher implementations, number theory shortcuts, and oracle leaks.',
+                            topics: ['RSA', 'ECC', 'Padding Oracle', 'Block Ciphers'],
+                            icon: <Lock size={20} color="#c084fc"/>,
+                        }, {
+                            name: 'Digital Forensics & Steganography',
+                            tag: 'FORENSICS',
+                            accent: '#38bdf8',
+                            accentBg: 'rgba(56, 189, 248, 0.12)',
+                            desc: 'Inspect captured memory, network traffic, and embedded artifacts to reconstruct events.',
+                            topics: ['Volatility', 'PCAP', 'Disk Carving', 'Stego'],
+                            icon: <Search size={20} color="#38bdf8"/>,
+                        }, {
+                            name: 'OSINT & Recon',
+                            tag: 'OSINT',
+                            accent: '#fbbf24',
+                            accentBg: 'rgba(251, 191, 36, 0.12)',
+                            desc: 'Open-source intelligence gathering, geolocation, and public footprint correlation.',
+                            topics: ['Geolocation', 'Metadata', 'DNS', 'Footprinting'],
+                            icon: <Radio size={20} color="#fbbf24"/>,
+                        }, {
+                            name: 'AI Security',
+                            tag: 'AI',
+                            accent: '#a78bfa',
+                            accentBg: 'rgba(167, 139, 250, 0.14)',
+                            desc: 'Security risks in modern AI applications, agent tool boundaries, and model behavior.',
+                            topics: ['Prompt Injection', 'Guardrails', 'Extraction'],
+                            icon: <Bot size={20} color="#a78bfa"/>,
+                        }, {
+                            name: 'SOC & Defence',
+                            tag: 'SOC',
+                            accent: '#60a5fa',
+                            accentBg: 'rgba(96, 165, 250, 0.12)',
+                            desc: 'Real-world defense, alert triage, and incident timeline reconstruction from telemetry.',
+                            topics: ['SIEM Logs', 'Detection', 'Triage', 'Hardening'],
+                            icon: <Shield size={20} color="#60a5fa"/>,
+                        }, {
+                            name: 'Misc.',
+                            tag: 'MISC',
+                            accent: '#e879f9',
+                            accentBg: 'rgba(232, 121, 249, 0.12)',
+                            desc: 'Restricted shell escapes, scripting puzzles, and cross-domain problem solving.',
+                            topics: ['Pyjail', 'Scripting', 'Protocols'],
+                            icon: <HelpCircle size={20} color="#e879f9"/>,
+                        }].map((item, idx) => (
+                            <article
+                                key={item.tag}
+                                className="hs-glass-card"
+                                style={{
+                                    position: 'relative',
+                                    overflow: 'hidden',
+                                    padding: '24px',
+                                    borderRadius: '18px',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    justifyContent: 'space-between',
+                                    gap: '16px',
+                                }}
+                            >
+                                <BorderBeam
+                                    duration={10}
+                                    borderWidth={1.5}
+                                    radius="18px"
+                                    delay={idx * 0.8}
+                                    color={item.accent}
+                                />
+                                <div>
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            marginBottom: '14px',
+                                        }}
+                                    >
+                                        <div
+                                            style={{
+                                                width: 40,
+                                                height: 40,
+                                                borderRadius: '12px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                background: item.accentBg,
+                                            }}
+                                        >
+                                            {item.icon}
+                                        </div>
+                                        <span
+                                            style={{
+                                                fontFamily: 'var(--font-mono)',
+                                                fontSize: '0.72rem',
+                                                fontWeight: 700,
+                                                letterSpacing: '0.06em',
+                                                padding: '4px 10px',
+                                                borderRadius: '9999px',
+                                                color: item.accent,
+                                                background: item.accentBg,
+                                                border: `1px solid ${item.accent}3d`,
+                                            }}
+                                        >
+                                            {item.tag}
+                                        </span>
+                                    </div>
+                                    <h3
+                                        style={{
+                                            fontSize: '1.12rem',
+                                            fontWeight: 700,
+                                            color: 'var(--text-primary)',
+                                            margin: '0 0 8px',
+                                        }}
+                                    >
+                                        {item.name}
+                                    </h3>
+                                    <p
+                                        style={{
+                                            fontSize: '0.9rem',
+                                            lineHeight: 1.6,
+                                            color: 'var(--text-secondary)',
+                                            margin: 0,
+                                        }}
+                                    >
+                                        {item.desc}
+                                    </p>
+                                </div>
+                                <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px'}}>
+                                    {item.topics.map((topic) => (
+                                        <span
+                                            key={topic}
+                                            style={{
+                                                fontFamily: 'var(--font-mono)',
+                                                fontSize: '0.72rem',
+                                                padding: '3px 9px',
+                                                borderRadius: '9999px',
+                                                color: 'var(--text-secondary)',
+                                                border: '1px solid var(--border-subtle)',
+                                                background: 'rgba(255, 255, 255, 0.03)',
+                                            }}
+                                        >
+                                            {topic}
+                                        </span>
+                                    ))}
+                                </div>
+                            </article>
                         ))}
                     </div>
                 </div>

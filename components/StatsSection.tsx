@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { StatItemType } from '@/types'
+import BorderBeam from '@/components/BorderBeam'
 
 const stats: StatItemType[] = [
   { value: 600, suffix: '+', label: 'Active Members', sub: 'Across BS, BS-MS, BSc, M.Tech & MCA' },
@@ -130,6 +131,7 @@ export default function StatsSection() {
     <section
       ref={ref}
       style={{
+        position: 'relative',
         width: '100%',
         maxWidth: '1280px',
         margin: '20px auto 70px',
@@ -144,8 +146,11 @@ export default function StatsSection() {
         overflow: 'hidden',
       }}
     >
+      <BorderBeam duration={11} borderWidth={1.5} radius="28px" />
       <div
         style={{
+          position: 'relative',
+          zIndex: 1,
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
         }}

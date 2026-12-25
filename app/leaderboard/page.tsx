@@ -1,24 +1,18 @@
 import Link from 'next/link'
 import { ArrowLeft, Trophy } from 'lucide-react'
 import FlagshipLeaderboardList from '@/components/FlagshipLeaderboardList'
-import { getPrisma } from '@/lib/prisma'
-import { getFlagshipTeamLeaderboard, type FlagshipLeaderboardEntry } from '@/server/ctfd/leaderboard'
+import type { FlagshipLeaderboardEntry } from '@/server/ctfd/leaderboard'
 
 export const dynamic = 'force-dynamic'
 
 export default async function LeaderboardPage() {
-  let entries: FlagshipLeaderboardEntry[] = []
-  try {
-    entries = await getFlagshipTeamLeaderboard(getPrisma())
-  } catch (error) {
-    console.error('Failed to load flagship team leaderboard:', error)
-  }
+  const entries: FlagshipLeaderboardEntry[] = []
 
   return (
     <main id="main-content" style={{ minHeight: '100vh', padding: '150px 24px 90px' }}>
       <section style={{ width: 'min(920px, 100%)', margin: '0 auto' }}>
         <Link
-          href="/ctf/defendthevillage"
+          href="/ctf/archives/defendthevillage"
           transitionTypes={['nav-back']}
           className="hs-hit-slop"
           style={{
@@ -124,7 +118,7 @@ export default async function LeaderboardPage() {
                 No team scores yet.
               </p>
               <Link
-                href="/ctf/defendthevillage"
+                href="/ctf/archives/defendthevillage"
                 transitionTypes={['nav-forward']}
                 className="hs-pressable"
                 style={{

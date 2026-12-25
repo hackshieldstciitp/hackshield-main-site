@@ -6,6 +6,8 @@ import { useInView } from 'react-intersection-observer'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { BUTTON_TAP, DURATIONS, EASE_OUT } from '@/lib/motion'
+import BorderBeam from '@/components/BorderBeam'
+import CornerBrackets from '@/components/CornerBrackets'
 
 const styles: Record<string, CSSProperties> = {
   section: {
@@ -140,6 +142,24 @@ export default function CTASection() {
         initial="hidden"
         animate={inView ? 'visible' : 'hidden'}
       >
+        <BorderBeam duration={9} borderWidth={1.5} radius="24px" delay={1.5} />
+        <CornerBrackets size={18} thickness={1.5} offset={10} />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: '14px',
+            left: '34px',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '10px',
+            letterSpacing: '0.14em',
+            color: 'var(--text-muted)',
+            opacity: 0.55,
+            zIndex: 2,
+          }}
+        >
+          ID: HS-01 // CLEARANCE: PUBLIC
+        </div>
         <div style={styles.content}>
           <motion.h2 style={styles.heading} variants={itemVariants}>
             Ready to Start Your{' '}
@@ -147,7 +167,10 @@ export default function CTASection() {
           </motion.h2>
 
           <motion.p style={styles.subtext} variants={itemVariants}>
-            Join HackShield today and be part of IIT Patna’s most active
+            Join HackShield today and be part of IIT Patna’s most{' '}
+            <span className="hs-redacted" tabIndex={0} title="Hover to declassify">
+              underground
+            </span>{' '}
             cybersecurity community.
           </motion.p>
 

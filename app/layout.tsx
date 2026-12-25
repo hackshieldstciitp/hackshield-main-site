@@ -5,6 +5,9 @@ import { ToastProvider } from '@/context/ToastContext'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import GrainOverlay from '@/components/GrainOverlay'
+import ScanlineOverlay from '@/components/ScanlineOverlay'
+import ScrollProgressBar from '@/components/ScrollProgressBar'
+import H1ScrambleObserver from '@/components/H1ScrambleObserver'
 import MouseSpotlight from '@/components/MouseSpotlight'
 import CommandMenu from '@/components/CommandMenu'
 import { ViewTransitionSlot } from '@/components/ViewTransitionSlot'
@@ -63,6 +66,9 @@ export default function RootLayout({
                 Skip to main content
               </a>
               <GrainOverlay />
+              <ScanlineOverlay />
+              <ScrollProgressBar />
+              <H1ScrambleObserver />
               <MouseSpotlight />
               <Navbar />
               <CommandMenu />

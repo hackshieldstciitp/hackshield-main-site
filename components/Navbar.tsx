@@ -27,7 +27,6 @@ const NAV_LINKS: NavLinkItem[] = [
   { to: '/', label: 'Home' },
   { to: '/programs', label: 'Programs' },
   { to: '/ctf', label: 'CTF' },
-  { to: '/ctf/defendthevillage', label: 'Defend The Village' },
   { to: '/resources', label: 'Resources' },
   { to: '/about', label: 'About' },
 ]
@@ -59,10 +58,22 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [themeKnobStretched, setThemeKnobStretched] = useState(false)
   const [sfxEnabled, setSfxEnabledState] = useState(true)
+  const [noEventToastOpen, setNoEventToastOpen] = useState(false)
   const pathname = usePathname()
   const isDefendVillagePage =
-    pathname === '/ctf/defendthevillage' ||
-    Boolean(pathname?.startsWith('/ctf/defendthevillage/'))
+    pathname === '/ctf/archives/defendthevillage' ||
+    Boolean(pathname?.startsWith('/ctf/archives/defendthevillage/'))
+
+  const handleRegisterClick = () => {
+    setNoEventToastOpen(true)
+    setMobileMenuOpen(false)
+  }
+
+  useEffect(() => {
+    if (!noEventToastOpen) return
+    const timer = window.setTimeout(() => setNoEventToastOpen(false), 3500)
+    return () => window.clearTimeout(timer)
+  }, [noEventToastOpen])
 
   useEffect(() => {
     setSfxEnabledState(isSfxEnabled())
@@ -115,10 +126,11 @@ export default function Navbar() {
           transition: 'padding 0.38s cubic-bezier(0.16, 1, 0.3, 1), gap 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        <Link
-          href="/ctf/defendthevillage/auth"
+        <button
+          type="button"
+          onClick={handleRegisterClick}
           className="hs-register-overlay-btn"
-          aria-label="Register for Defend The Village"
+          aria-label="Register for upcoming event"
           style={{
             pointerEvents: 'auto',
             display: 'inline-flex',
@@ -133,7 +145,6 @@ export default function Navbar() {
             fontSize: scrolled ? '0.84rem' : '0.88rem',
             fontWeight: 700,
             letterSpacing: '0.01em',
-            textDecoration: 'none',
             border: isDark
               ? '1px solid rgba(255, 255, 255, 0.28)'
               : '1px solid rgba(255, 255, 255, 0.45)',
@@ -183,7 +194,7 @@ export default function Navbar() {
           >
             ↗
           </span>
-        </Link>
+        </button>
 
         <header
           style={{
@@ -881,9 +892,9 @@ export default function Navbar() {
                   gap: '10px',
                 }}
               >
-                <Link
-                  href="/ctf/defendthevillage/auth"
-                  onClick={() => setMobileMenuOpen(false)}
+                <button
+                  type="button"
+                  onClick={handleRegisterClick}
                   className="hs-pressable"
                   style={{
                     display: 'flex',
@@ -897,7 +908,6 @@ export default function Navbar() {
                       'linear-gradient(135deg, #a855f7 0%, #7e22ce 100%)',
                     color: '#ffffff',
                     fontWeight: 700,
-                    textDecoration: 'none',
                     fontSize: '0.95rem',
                     boxShadow: '0 4px 16px rgba(168, 85, 247, 0.45)',
                     border: 'none',
@@ -907,7 +917,7 @@ export default function Navbar() {
                 >
                   <span>Register</span>
                   <span>↗</span>
-                </Link>
+                </button>
                 <a
                   href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                   target="_blank"
@@ -936,6 +946,54 @@ export default function Navbar() {
               </div>
             </motion.div>
           </>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {noEventToastOpen && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+            onClick={() => setNoEventToastOpen(false)}
+            style={{
+              position: 'fixed',
+              bottom: '28px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 1200,
+              padding: '14px 22px',
+              borderRadius: '14px',
+              background: isDark ? 'rgba(18, 22, 34, 0.96)' : 'rgba(255, 255, 255, 0.98)',
+              color: 'var(--text-primary)',
+              border: '1px solid rgba(168, 85, 247, 0.45)',
+              boxShadow: '2px 4px 20px rgba(0, 0, 0, 0.24)',
+              backdropFilter: 'blur(16px)',
+              WebkitBackdropFilter: 'blur(16px)',
+              fontSize: '0.92rem',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              cursor: 'pointer',
+              maxWidth: 'calc(100vw - 32px)',
+              textAlign: 'center',
+            }}
+          >
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: '#a855f7',
+                flexShrink: 0,
+              }}
+            />
+            <span>No active event currently — check back soon for the next CTF.</span>
+          </motion.div>
         )}
       </AnimatePresence>
 

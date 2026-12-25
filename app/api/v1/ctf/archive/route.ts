@@ -41,7 +41,7 @@ const DEFAULT_ARCHIVE_ROWS: ArchiveRow[] = [
     sprintId: null,
     registrations: 174,
     teams: null,
-    href: '/ctf/defendthevillage',
+    href: '/ctf/archives/defendthevillage',
     leaderboardHref: '/leaderboard',
   },
   {

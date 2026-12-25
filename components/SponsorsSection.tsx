@@ -183,15 +183,8 @@ export default function SponsorsSection({
       ? (rawSponsorsData as SponsorItem[])
       : SAMPLE_SPONSORS)
 
-  // Filter current vs previous sponsors
-  const currentSponsors = sourceSponsors.filter(
-    (s) => (s.tag || '').toLowerCase() === 'current'
-  )
-  const previousSponsors = sourceSponsors.filter(
-    (s) =>
-      (s.tag || '').toLowerCase() === 'previous' ||
-      (s.tag || '').toLowerCase() === 'past'
-  )
+  // Display all sponsors together with the latest entry at top-left
+  const orderedSponsors = sourceSponsors
 
   return (
     <section
@@ -237,127 +230,82 @@ export default function SponsorsSection({
           </h2>
         </div>
 
-        {/* Current Sponsors (Top) - Always kept even if blank */}
-        <div style={{ marginBottom: previousSponsors.length > 0 ? '48px' : '0' }}>
-          <div
-            style={{
-              textAlign: 'center',
-              marginBottom: '28px',
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: '0.84rem',
-                fontWeight: 700,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                color: 'var(--accent)',
-                margin: 0,
-              }}
-            >
-              Current Sponsors
-            </h3>
-          </div>
-
-          <div className="hs-sponsors-grid" data-testid="current-sponsors-grid">
-            {currentSponsors.length > 0 ? (
-              currentSponsors.map((sponsor, idx) => (
-                <SponsorItemView
-                  key={sponsor.id || `current-${idx}`}
-                  sponsor={sponsor}
-                />
-              ))
-            ) : (
-              <div
-                style={{
-                  gridColumn: '1 / -1',
-                  textAlign: 'center',
-                  padding: '28px 20px',
-                  borderRadius: '18px',
-                  border: '1px dashed var(--border-strong)',
-                  background: 'var(--bg-surface)',
-                }}
-              >
-                <p
-                  style={{
-                    margin: '0 0 14px',
-                    color: 'var(--text-secondary)',
-                    fontWeight: 400,
-                  }}
-                >
-                  Open partnership slots are available for this semester’s CTF events.
-                </p>
-                <a
-                  href="mailto:aayush_25s12res03@iitp.ac.in?subject=HackShield%20Sponsorship%20Inquiry"
-                  className="hs-pressable"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    padding: '10px 20px',
-                    borderRadius: '9999px',
-                    background: 'var(--accent)',
-                    color: '#ffffff',
-                    fontWeight: 700,
-                    fontSize: '0.88rem',
-                    textDecoration: 'none',
-                  }}
-                >
-                  Become a Sponsor ↗
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Divider between current and previous */}
-        {previousSponsors.length > 0 && (
-          <div
-            style={{
-              width: '80%',
-              maxWidth: '600px',
-              height: '1px',
-              background: 'var(--border-subtle)',
-              margin: '0 auto 40px',
-            }}
-          />
-        )}
-
-        {/* Previous Sponsors (Below) */}
-        {previousSponsors.length > 0 && (
-          <div>
+        <div
+          className="hs-sponsors-grid-3col"
+          data-testid="sponsors-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: '24px',
+            alignItems: 'stretch',
+          }}
+        >
+          {orderedSponsors.length > 0 ? (
+            orderedSponsors.map((sponsor, idx) => (
+              <SponsorItemView
+                key={sponsor.id || `sponsor-${idx}`}
+                sponsor={sponsor}
+              />
+            ))
+          ) : (
             <div
               style={{
+                gridColumn: '1 / -1',
                 textAlign: 'center',
-                marginBottom: '28px',
+                padding: '28px 20px',
+                borderRadius: '18px',
+                border: '1px dashed var(--border-strong)',
+                background: 'var(--bg-surface)',
               }}
             >
-              <h3
+              <p
                 style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '0.84rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  color: 'var(--text-muted)',
-                  margin: 0,
+                  margin: '0 0 14px',
+                  color: 'var(--text-secondary)',
+                  fontWeight: 400,
                 }}
               >
-                Previous Sponsors
-              </h3>
+                Open partnership slots are available for this semester’s CTF events.
+              </p>
+              <a
+                href="mailto:aayush_25s12res03@iitp.ac.in?subject=HackShield%20Sponsorship%20Inquiry"
+                className="hs-pressable"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 20px',
+                  borderRadius: '9999px',
+                  background: 'var(--accent)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '0.88rem',
+                  textDecoration: 'none',
+                }}
+              >
+                Become a Sponsor ↗
+              </a>
             </div>
+          )}
+        </div>
 
-            <div className="hs-sponsors-grid" data-testid="previous-sponsors-grid">
-              {previousSponsors.map((sponsor, idx) => (
-                <SponsorItemView
-                  key={sponsor.id || `prev-${idx}`}
-                  sponsor={sponsor}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+        <style>{`
+          .hs-sponsors-grid-3col .hs-sponsor-col {
+            flex: none !important;
+            max-width: 100% !important;
+            width: 100% !important;
+          }
+          @media (max-width: 900px) {
+            .hs-sponsors-grid-3col {
+              grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+          }
+          @media (max-width: 560px) {
+            .hs-sponsors-grid-3col {
+              grid-template-columns: 1fr !important;
+            }
+          }
+        `}</style>
       </motion.div>
     </section>
   )

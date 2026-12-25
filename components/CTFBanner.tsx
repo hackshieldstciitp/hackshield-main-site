@@ -14,7 +14,7 @@ export default function CTFBanner() {
 
   return (
     <Link
-      href="/ctf/defendthevillage"
+      href="/ctf/archives/defendthevillage"
       aria-label="Explore Defend The Village Flagship CTF"
       className="hs-ctf-banner-link"
     >

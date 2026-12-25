@@ -4,7 +4,6 @@ import { motion } from 'framer-motion'
 import BinaryRainTree from '@/components/BinaryRainTree'
 import Hero from '@/components/Hero'
 import Pillars from '@/components/Pillars'
-import CTFBanner from '@/components/CTFBanner'
 import ProgramsSection from '@/components/ProgramsSection'
 import SponsorsSection from '@/components/SponsorsSection'
 import StatsSection from '@/components/StatsSection'
@@ -57,12 +56,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* <div
-          style={{ maxWidth: 1280, margin: '80px auto', padding: '0 24px' }}
-        >
-          <CTFBanner />
-        </div>
- */}
         <div
           style={{ maxWidth: 1280, margin: '40px auto', padding: '0 24px' }}
         >

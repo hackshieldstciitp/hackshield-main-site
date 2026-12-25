@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
+import DecryptedText from '@/components/DecryptedText'
 
 export default function Hero() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.15 })
@@ -68,7 +69,12 @@ export default function Hero() {
                 color: 'var(--text-muted)',
               }}
             >
-              IIT PATNA CET CYBERSECURITY CLUB
+              <DecryptedText
+                text="IIT PATNA CET CYBERSECURITY CLUB"
+                delay={150}
+                speed={26}
+                trigger={inView}
+              />
             </span>
           </div>
 
@@ -95,7 +101,12 @@ export default function Hero() {
                 marginTop: '4px',
               }}
             >
-              Together.
+              <DecryptedText
+                text="Together."
+                delay={450}
+                speed={42}
+                trigger={inView}
+              />
             </span>
           </h1>
 
@@ -126,6 +137,7 @@ export default function Hero() {
               href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
               target="_blank"
               rel="noopener noreferrer"
+              className="hs-pressable"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -139,7 +151,6 @@ export default function Hero() {
                 borderRadius: '8px',
                 textDecoration: 'none',
                 boxShadow: '0 10px 24px -6px var(--accent-glow)',
-                transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'var(--accent-hover)'
@@ -155,11 +166,12 @@ export default function Hero() {
               }}
             >
               <span>Join the Community</span>
-              <span style={{ fontSize: '1.1rem', lineHeight: 1 }}>↗</span>
+              <span className="hs-follow-arrow" style={{ fontSize: '1.1rem', lineHeight: 1 }}>↗</span>
             </a>
 
             <a
               href="/about"
+              className="hs-pressable"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -175,7 +187,6 @@ export default function Hero() {
                 boxShadow: 'var(--btn-shadow)',
                 textDecoration: 'none',
                 backdropFilter: 'blur(10px)',
-                transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'var(--accent)'
@@ -188,7 +199,7 @@ export default function Hero() {
                 e.currentTarget.style.transform = 'translateY(0)'
               }}
             >
-              <span style={{ color: 'var(--accent)', fontSize: '0.9rem' }}>
+              <span className="hs-follow-arrow" style={{ color: 'var(--accent)', fontSize: '0.9rem' }}>
                 ▷
               </span>
               <span>Our Story</span>
@@ -215,6 +226,7 @@ export default function Hero() {
               width: '100%',
               height: '100%',
               minHeight: '440px',
+              marginTop: '48px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

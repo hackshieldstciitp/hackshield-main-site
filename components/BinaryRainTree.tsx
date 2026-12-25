@@ -24,6 +24,7 @@ export default function BinaryRainTree() {
   })
   const lastFlickerRef = useRef(0)
   const smoothProgressRef = useRef(0)
+  const lastFrameTimeRef = useRef(0)
 
   const PALETTE: PaletteColor[] =
     theme === 'light'
@@ -148,10 +149,7 @@ export default function BinaryRainTree() {
               }
             }
 
-            const baseOpacity =
-              theme === 'light'
-                ? 0.45 + Math.random() * 0.55
-                : 0.35 + Math.random() * 0.65
+            const baseOpacity = 0.42 + Math.random() * 0.58
 
             let detachThreshold = 0.05 + Math.random() * 0.25
             if (ny >= 0.38 && ny < 0.65) {
@@ -276,13 +274,7 @@ export default function BinaryRainTree() {
       }
       ctx.clearRect(0, 0, viewWidth, viewHeight)
 
-      const scrollY = window.scrollY || window.pageYOffset || 0
-      const targetProgress = Math.min(1, Math.max(0, scrollY / 650))
-
-      smoothProgressRef.current +=
-        (targetProgress - smoothProgressRef.current) * 0.035
-      const progress = smoothProgressRef.current
-
+      const canvasRect = canvas.getBoundingClientRect()
       const anchor = document.getElementById('binary-tree-anchor')
       let anchorRect = {
         left: viewWidth * 0.52,
@@ -290,18 +282,38 @@ export default function BinaryRainTree() {
         width: Math.min(560, viewWidth * 0.44),
         height: 520,
       }
+      let anchorViewportTop = anchorRect.top + canvasRect.top
 
       if (anchor) {
         const r = anchor.getBoundingClientRect()
         if (r.width > 50 && r.height > 50) {
+          anchorViewportTop = r.top
           anchorRect = {
-            left: r.left,
-            top: r.top,
+            left: r.left - canvasRect.left,
+            top: r.top - canvasRect.top,
             width: r.width,
             height: r.height,
           }
         }
       }
+
+      // Start disintegrating simultaneously as the top of the tree hits the top of the screen
+      const targetProgress = Math.min(1, Math.max(0, -anchorViewportTop / 650))
+
+      const rawDt = lastFrameTimeRef.current
+        ? (timestamp - lastFrameTimeRef.current) / 1000
+        : 1 / 60
+      lastFrameTimeRef.current = timestamp
+      const dt = Math.min(0.05, Math.max(0.001, rawDt))
+
+      // Frame-rate-independent exponential smoothing for silky continuous scroll response
+      const alpha = 1 - Math.exp(-10 * dt)
+      smoothProgressRef.current +=
+        (targetProgress - smoothProgressRef.current) * alpha
+      if (Math.abs(targetProgress - smoothProgressRef.current) < 0.0005) {
+        smoothProgressRef.current = targetProgress
+      }
+      const progress = smoothProgressRef.current
 
       const particles = particlesRef.current
       const ambient = ambientParticlesRef.current
@@ -314,10 +326,7 @@ export default function BinaryRainTree() {
         for (let i = 0; i < count; i++) {
           const idx = Math.floor(Math.random() * particles.length)
           if (particles[idx]) {
-            particles[idx].targetOpacity =
-              theme === 'light'
-                ? 0.45 + Math.random() * 0.55
-                : 0.35 + Math.random() * 0.65
+            particles[idx].targetOpacity = 0.42 + Math.random() * 0.58
             if (Math.random() > 0.4) {
               particles[idx].treeChar = Math.random() > 0.5 ? '1' : '0'
             }
@@ -327,7 +336,7 @@ export default function BinaryRainTree() {
 
       // Ambient rain particles
       if (progress > 0.02) {
-        const ambientAlphaMult = Math.min(0.22, progress * 0.28)
+        const ambientAlphaMult = Math.min(0.55, progress * 0.65)
         for (let i = 0; i < ambient.length; i++) {
           const p = ambient[i]
 
@@ -412,31 +421,48 @@ export default function BinaryRainTree() {
         } else {
           const localT = Math.min(1, (progress - p.detachThreshold) / 0.35)
 
-          p.rainY += p.rainSpeed
-          if (p.rainY > viewHeight + 20) {
-            p.rainY = -20
-            p.rainX = Math.random() * viewWidth
-          }
+          // Slow weightless dust drift (gentle sideways + vertical float)
+          const driftX = Math.sin(timestamp * 0.00045 + p.id * 1.37) * 0.22
+          const driftY = Math.cos(timestamp * 0.00038 + p.id * 0.91) * 0.16 - 0.08
+          p.rainX += driftX
+          p.rainY += driftY + p.rainSpeed * 0.06
+
+          if (p.rainY > viewHeight + 24) p.rainY = -20
+          if (p.rainY < -24) p.rainY = viewHeight + 20
+          if (p.rainX > viewWidth + 24) p.rainX = -20
+          if (p.rainX < -24) p.rainX = viewWidth + 20
 
           p.scrambleTimer++
-          if (p.scrambleTimer >= p.scrambleInterval) {
+          if (p.scrambleTimer >= p.scrambleInterval * 2) {
             p.scrambleTimer = 0
             p.char = charPool[Math.floor(Math.random() * charPool.length)]
           }
           renderChar = p.char
 
+          // Soft dispersion turbulence as the particle detaches from the tree
           const scatterX =
-            Math.sin(timestamp * 0.0012 + p.id) * 8 * (1 - localT)
+            Math.sin(timestamp * 0.0008 + p.id) * 18 * (0.35 + 0.65 * localT)
           const scatterY =
-            Math.cos(timestamp * 0.0012 + p.id) * 6 * (1 - localT)
+            Math.cos(timestamp * 0.0007 + p.id) * 14 * (0.35 + 0.65 * localT)
 
           renderX = treeScreenX + (p.rainX - treeScreenX) * localT + scatterX
           renderY = treeScreenY + (p.rainY - treeScreenY) * localT + scatterY
 
-          const targetRainFade = p.lingersAsRain ? 0.15 : 0
-          alpha = alpha * (1 - localT * (1 - targetRainFade))
-          if (p.isHead && p.lingersAsRain) {
-            alpha = Math.min(0.24, alpha * 1.15)
+          // Gentle dust-mote twinkle in background
+          const twinkle = 0.78 + 0.22 * Math.sin(timestamp * 0.002 + p.id * 2.1)
+          const targetDustFade = p.lingersAsRain ? 0.58 : 0.34
+          alpha = alpha * (1 - localT * (1 - targetDustFade)) * twinkle
+
+          // Subtle cursor swirl/push on dust particles
+          if (mouse.active) {
+            const dx = renderX - mouse.x
+            const dy = renderY - mouse.y
+            const dist = Math.hypot(dx, dy)
+            if (dist < 110 && dist > 0) {
+              const push = (1 - dist / 110) * 18
+              renderX += (dx / dist) * push
+              renderY += (dy / dist) * push
+            }
           }
         }
 
@@ -445,9 +471,9 @@ export default function BinaryRainTree() {
           if (dist < 85) {
             const glowBoost =
               (1 - dist / 85) *
-              (progress < p.detachThreshold ? 0.55 : 0.14)
+              (progress < p.detachThreshold ? 0.55 : 0.28)
             alpha = Math.min(
-              progress < p.detachThreshold ? 1.0 : 0.28,
+              progress < p.detachThreshold ? 1.0 : 0.78,
               alpha + glowBoost
             )
           }
