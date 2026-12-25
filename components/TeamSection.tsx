@@ -86,9 +86,9 @@ function MemberAvatar({ member }: { member: TeamMember }) {
         <div
             style={{
                 position: 'relative',
-                width: '200px',
-                height: '250px',
+                width: '100%',
                 aspectRatio: '4 / 5',
+                flexShrink: 0,
                 borderRadius: '14px',
                 overflow: 'hidden',
                 background: 'linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01))',
@@ -234,7 +234,7 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-                width: '232px',
+                width: '284px',
                 boxSizing: 'border-box',
                 flexShrink: 0,
             }}

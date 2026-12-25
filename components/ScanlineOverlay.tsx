@@ -16,7 +16,7 @@ export default function ScanlineOverlay() {
         position: 'fixed',
         inset: 0,
         pointerEvents: 'none',
-        zIndex: 99,
+        zIndex: 0,
       }}
     />
   )

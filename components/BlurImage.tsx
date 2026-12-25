@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 interface BlurImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   blurTint?: string
@@ -19,6 +19,14 @@ export default function BlurImage({
   ...rest
 }: BlurImageProps) {
   const [loaded, setLoaded] = useState(false)
+  const imgRef = useRef<HTMLImageElement | null>(null)
+
+  useEffect(() => {
+    const img = imgRef.current
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true)
+    }
+  }, [rest.src])
 
   return (
     <div
@@ -44,6 +52,7 @@ export default function BlurImage({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         {...rest}
+        ref={imgRef}
         alt={alt}
         onLoad={(event) => {
           setLoaded(true)
