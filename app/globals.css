@@ -1510,6 +1510,49 @@ html {
   font-size: 16.7px;
 }
 
+/* Smooth GPU-composited diagonal theme transition
+   - dark -> light: expands from top-left
+   - light -> dark: expands from top-right */
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-transition]::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-theme-transition]::view-transition-new(root) {
+  z-index: 2;
+}
+
+@keyframes hs-wipe-from-top-left {
+  from {
+    clip-path: circle(0% at 0% 0%);
+  }
+  to {
+    clip-path: circle(150% at 0% 0%);
+  }
+}
+
+@keyframes hs-wipe-from-top-right {
+  from {
+    clip-path: circle(0% at 100% 0%);
+  }
+  to {
+    clip-path: circle(150% at 100% 0%);
+  }
+}
+
+html[data-theme-transition="from-top-left"]::view-transition-new(root) {
+  animation: hs-wipe-from-top-left 560ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+html[data-theme-transition="from-top-right"]::view-transition-new(root) {
+  animation: hs-wipe-from-top-right 560ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
 /* Redacted classified text reveal on hover */
 .hs-redacted {
   background: var(--text-primary);

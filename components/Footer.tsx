@@ -309,27 +309,6 @@ export default function Footer() {
                                     Coordinator
                                 </a>
                             </div>
-                            <div>
-                                <a
-                                    href="mailto:yash_ua2504aih274@iitp.ac.in"
-                                    className="hs-hit-slop"
-                                    style={{
-                                        color: 'var(--text-secondary)',
-                                        textDecoration: 'none',
-                                        fontSize: '13px',
-                                        transition: 'color 0.25s ease',
-                                        display: 'inline',
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        ;(e.target as HTMLElement).style.color = 'var(--accent)'
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        ;(e.target as HTMLElement).style.color = 'var(--text-secondary)'
-                                    }}
-                                >
-                                    Sub-Coordinator
-                                </a>
-                            </div>
                         </div>
                         <div
                             style={{
