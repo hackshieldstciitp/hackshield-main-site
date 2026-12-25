@@ -5,6 +5,9 @@ import {useRouter, useSearchParams} from 'next/navigation'
 import {AnimatePresence, motion} from 'framer-motion'
 import {useInView} from 'react-intersection-observer'
 import BorderBeam from '@/components/BorderBeam'
+import RadarSphere3D from '@/components/RadarSphere3D'
+import BiometricFingerprint3D from '@/components/BiometricFingerprint3D'
+import CtfEdgeArtifacts from '@/components/CtfEdgeArtifacts'
 import {
     ArrowLeft,
     ArrowUpRight,
@@ -222,14 +225,56 @@ function CTFContent() {
                 transition: 'color 0.35s ease',
             }}
         >
+            <CtfEdgeArtifacts />
             <div style={{maxWidth: 1180, margin: '0 auto', padding: '0 24px'}}>
                 <motion.div
                     ref={heroRef}
                     initial={{opacity: 0, y: 30}}
                     animate={heroInView ? {opacity: 1, y: 0} : {}}
                     transition={{duration: 0.7}}
-                    style={{textAlign: 'center', marginBottom: '45px'}}
+                    style={{
+                        position: 'relative',
+                        textAlign: 'center',
+                        marginBottom: '45px',
+                    }}
                 >
+                    <div
+                        className="hs-ctf-hero-visual"
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute',
+                            left: '-20px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            opacity: 0.9,
+                            pointerEvents: 'none',
+                            zIndex: 0,
+                        }}
+                    >
+                        <RadarSphere3D size={280} />
+                    </div>
+                    <div
+                        className="hs-ctf-hero-visual"
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute',
+                            right: '-20px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            opacity: 0.9,
+                            pointerEvents: 'none',
+                            zIndex: 0,
+                        }}
+                    >
+                        <BiometricFingerprint3D size={280} />
+                    </div>
+                    <style>{`
+                        @media (max-width: 1024px) {
+                            .hs-ctf-hero-visual {
+                                display: none !important;
+                            }
+                        }
+                    `}</style>
                     <h1
                         style={{
                             fontFamily: 'var(--font-display)',
